@@ -134,14 +134,15 @@ fn copy_dir_all(src: impl AsRef<Path>, dst: impl AsRef<Path>) -> std::io::Result
 const CREATE_NO_WINDOW: u32 = 0x08000000;
 
 fn create_command<S: AsRef<std::ffi::OsStr>>(program: S) -> TokioCommand {
-    let cmd = TokioCommand::new(program);
+    let mut cmd = TokioCommand::new(program);
+    // When packaged as an AppImage, AppRun exports LD_LIBRARY_PATH pointing
+    // at bundled libs. Leaking it into scrcpy/adb children breaks them
+    // (system libcurl hits an nghttp2 symbol clash with the bundled lib).
+    cmd.env_remove("LD_LIBRARY_PATH");
     #[cfg(target_os = "windows")]
     {
-        let mut cmd = cmd;
         cmd.creation_flags(CREATE_NO_WINDOW);
-        cmd
     }
-    #[cfg(not(target_os = "windows"))]
     cmd
 }
 
