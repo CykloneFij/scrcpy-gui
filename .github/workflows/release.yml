@@ -56,8 +56,13 @@ jobs:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         with:
           tagName: v__VERSION__ # tauri-action replaces this with the app version
-          releaseName: 'ScrcpyGUI v__VERSION__ (CachyOS fork)'
-          releaseBody: 'CachyOS/KDE Wayland fork build. Upstream: https://github.com/kil0bit-kb/scrcpy-gui (MIT).'
+          releaseName: 'ScrcpyGUI v__VERSION__'
+          releaseBody: |
+            CachyOS/KDE Wayland fork of scrcpy-gui — fixes: LD_LIBRARY_PATH leak,
+            About modal, resizable window. Upstream: kil0bit-kb/scrcpy-gui (MIT).
+
+            Assets: Linux (AppImage/deb/rpm) · Windows (exe/msi/portable zip —
+            portable needs Edge WebView2 runtime)
           releaseDraft: false
           prerelease: false
           args: ${{ matrix.args }}
