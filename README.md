@@ -1,3 +1,21 @@
+> **Fork notice** — maintained fork of
+> [kil0bit-kb/scrcpy-gui](https://github.com/kil0bit-kb/scrcpy-gui) (MIT)
+> by [CykloneFij](https://github.com/CykloneFij/scrcpy-gui).
+>
+> **Why:** clean runs on CachyOS / KDE Plasma Wayland plus native pacman
+> packaging. Upstream's AppImage leaked `LD_LIBRARY_PATH` into the
+> scrcpy/adb children, crashing the system scrcpy.
+>
+> **Versioning:** upstream version + `-cachyos` (e.g. `4.1.0-cachyos`).
+>
+> **Deltas vs upstream:**
+> - strip `LD_LIBRARY_PATH` from scrcpy/adb children (`commands.rs`)
+> - `@tauri-apps/cli` 2.13.1 — bundler strip fix for CachyOS binaries
+> - resizable window; About modal replaces the bottom footer
+> - launcher sets `GDK_BACKEND=x11` (KDE Wayland titlebar bug, tauri#14251)
+>
+> **Releases:** push a `v*` tag; GitHub Actions builds and publishes.
+
 <p align="center">
   <img src="icon.png" width="128" height="128" alt="ScrcpyGUI Icon">
   <br>

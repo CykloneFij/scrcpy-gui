@@ -53,7 +53,7 @@ export default function AboutModal({ isOpen, onClose, version }: AboutModalProps
 
                     {/* Links */}
                     <div className="flex gap-8 mt-2">
-                        <a href="https://github.com/kil0bit-kb" target="_blank" rel="noopener noreferrer" className="flex flex-col items-center gap-1 group">
+                        <a href="https://github.com/CykloneFij/scrcpy-gui" target="_blank" rel="noopener noreferrer" className="flex flex-col items-center gap-1 group">
                             <Github size={16} className="text-zinc-600 group-hover:text-white transition-colors" />
                             <span className="text-[9px] font-bold text-zinc-600 group-hover:text-white uppercase tracking-wider">{t('footer.github')}</span>
                         </a>

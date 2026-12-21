@@ -57,7 +57,7 @@ jobs:
         with:
           tagName: v__VERSION__ # tauri-action replaces this with the app version
           releaseName: 'ScrcpyGUI v__VERSION__'
-          releaseBody: 'See the assets below for the release.'
-          releaseDraft: true
+          releaseBody: 'CachyOS/KDE Wayland fork build. Upstream: https://github.com/kil0bit-kb/scrcpy-gui (MIT).'
+          releaseDraft: false
           prerelease: false
           args: ${{ matrix.args }}
