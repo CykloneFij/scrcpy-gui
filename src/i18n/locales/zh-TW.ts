@@ -15,6 +15,7 @@ export const zhTW: Translations = {
         ok: '確定',
         cancel: '取消',
         close: '關閉',
+        about: '關於',
         clear: '清除',
         change: '變更',
         refresh: '重新整理',

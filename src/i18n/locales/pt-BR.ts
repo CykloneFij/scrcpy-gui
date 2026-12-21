@@ -15,6 +15,7 @@ export const ptBR: Translations = {
         ok: 'OK',
         cancel: 'Cancelar',
         close: 'Fechar',
+        about: 'Sobre',
         clear: 'Limpar',
         change: 'Alterar',
         refresh: 'Atualizar',

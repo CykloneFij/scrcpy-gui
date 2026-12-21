@@ -15,6 +15,7 @@ export const zhCN: Translations = {
         ok: '确定',
         cancel: '取消',
         close: '关闭',
+        about: '关于',
         clear: '清除',
         change: '更改',
         refresh: '刷新',

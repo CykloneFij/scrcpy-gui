@@ -16,6 +16,7 @@ export const en = {
         ok: 'OK',
         cancel: 'Cancel',
         close: 'Close',
+        about: 'About',
         clear: 'Clear',
         change: 'Change',
         refresh: 'Refresh',

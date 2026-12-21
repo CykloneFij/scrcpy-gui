@@ -15,6 +15,7 @@ languages: {
         ok: 'OK',
         cancel: 'Batal',
         close: 'Tutup',
+        about: 'Tentang',
         clear: 'Hapus',
         change: 'Ubah',
         refresh: 'Segarkan',

@@ -7,7 +7,7 @@ import LogPanel from "./components/LogPanel";
 import Header from "./components/Header";
 import SessionBehavior from "./components/SessionBehavior";
 import ShortcutsPanel from "./components/ShortcutsPanel";
-import Footer from "./components/Footer";
+import AboutModal from "./components/AboutModal";
 import ErrorBoundary from "./components/ErrorBoundary";
 import OnboardingModal from "./components/OnboardingModal";
 import ThemedModal from "./components/ThemedModal";
@@ -80,6 +80,7 @@ function App() {
   const [appVersion, setAppVersion] = useState("3.3.0");
   const [lastCheckedPath, setLastCheckedPath] = useState<string | undefined>(undefined);
   const [hasCheckedUpdate, setHasCheckedUpdate] = useState(false);
+  const [showAbout, setShowAbout] = useState(false);
 
   const showAlert = (
     title: string,
@@ -328,6 +329,7 @@ function App() {
             isDownloading={isDownloading}
             downloadProgress={downloadProgress}
             version={appVersion}
+            onAbout={() => setShowAbout(true)}
           />
 
           <div className="flex-1 overflow-y-auto flex flex-col pt-6 custom-scrollbar">
@@ -387,9 +389,14 @@ function App() {
               </div>
             </div>
 
-            <Footer version={appVersion} />
           </div>
         </div>
+
+        <AboutModal
+          isOpen={showAbout}
+          onClose={() => setShowAbout(false)}
+          version={appVersion}
+        />
 
         <OnboardingModal
           isOpen={isOnboardingOpen}

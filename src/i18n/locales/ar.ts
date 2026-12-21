@@ -18,6 +18,7 @@ export const ar: Translations = {
         ok: 'موافق',
         cancel: 'إلغاء',
         close: 'إغلاق',
+        about: 'حول',
         clear: 'مسح',
         change: 'تغيير',
         refresh: 'تحديث',

@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { Download, FolderOpen, RefreshCcw, Palette, HelpCircle, X, ExternalLink, Languages, ChevronDown, Sun, Moon, Monitor } from 'lucide-react';
+import { Download, FolderOpen, RefreshCcw, Palette, HelpCircle, Info, X, ExternalLink, Languages, ChevronDown, Sun, Moon, Monitor } from 'lucide-react';
 import { SUPPORTED_LOCALES, useI18n, type Locale } from '../i18n';
 
 interface HeaderProps {
@@ -14,9 +14,10 @@ interface HeaderProps {
     isDownloading: boolean;
     downloadProgress: number;
     version: string;
+    onAbout: () => void;
 }
 
-export default function Header({ onThemeChange, currentTheme, colorMode, onColorModeChange, binaryStatus, onDownload, onSetPath, onResetPath, isDownloading, downloadProgress, version }: HeaderProps) {
+export default function Header({ onThemeChange, currentTheme, colorMode, onColorModeChange, binaryStatus, onDownload, onSetPath, onResetPath, isDownloading, downloadProgress, version, onAbout }: HeaderProps) {
     const { t, locale, setLocale, translations } = useI18n();
     const [showHelp, setShowHelp] = useState(false);
     const [showLangMenu, setShowLangMenu] = useState(false);
@@ -163,6 +164,16 @@ export default function Header({ onThemeChange, currentTheme, colorMode, onColor
                         </div>
                     )}
                 </div>
+
+                {/* About */}
+                <button
+                    onClick={onAbout}
+                    className="flex items-center gap-1.5 px-2 py-1 rounded-md text-zinc-500 hover:text-primary hover:bg-zinc-900/60 transition-all border border-transparent hover:border-zinc-800"
+                    title={t('common.about')}
+                >
+                    <Info size={12} />
+                    <span className="text-[9px] font-black uppercase tracking-widest">{t('common.about')}</span>
+                </button>
             </div>
 
             {/* Branding - Center */}

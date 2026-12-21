@@ -17,6 +17,7 @@ export const ru: Translations = {
     ok: 'OK',
     cancel: 'Отмена',
     close: 'Закрыть',
+    about: 'О программе',
     clear: 'Очистить',
     change: 'Изменить',
     refresh: 'Обновить',

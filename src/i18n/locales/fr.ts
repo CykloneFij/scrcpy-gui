@@ -15,6 +15,7 @@ export const fr: Translations = {
         ok: 'OK',
         cancel: 'Annuler',
         close: 'Fermer',
+        about: 'À propos',
         clear: 'Effacer',
         change: 'Modifier',
         refresh: 'Actualiser',
