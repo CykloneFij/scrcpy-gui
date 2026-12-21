@@ -61,3 +61,19 @@ jobs:
           releaseDraft: false
           prerelease: false
           args: ${{ matrix.args }}
+
+      - name: Build portable zip (windows only)
+        if: matrix.platform == 'windows-latest'
+        shell: pwsh
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          $version = (Get-Content src-tauri/tauri.conf.json -Raw | ConvertFrom-Json).version
+          $installer = Get-ChildItem "src-tauri/target/release/bundle/nsis/*-setup.exe" | Select-Object -First 1
+          $staging = Join-Path $env:RUNNER_TEMP "ScrcpyGUI-portable"
+          $proc = Start-Process $installer.FullName -ArgumentList "/S", "/D=$staging" -Wait -PassThru
+          if ($proc.ExitCode -ne 0) { throw "silent install failed: $($proc.ExitCode)" }
+          Get-ChildItem $staging -Filter "Uninstall*" | Remove-Item
+          $zip = "ScrcpyGUI_${version}_x64_portable.zip"
+          Compress-Archive -Path "$staging\*" -DestinationPath $zip
+          gh release upload "v$version" $zip --clobber
