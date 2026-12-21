@@ -6,7 +6,9 @@
 > packaging. Upstream's AppImage leaked `LD_LIBRARY_PATH` into the
 > scrcpy/adb children, crashing the system scrcpy.
 >
-> **Versioning:** upstream version + `-cachyos` (e.g. `4.1.0-cachyos`).
+> **Versioning:** upstream version + patch bump (e.g. `4.1.1` = upstream
+> 4.1.0 + fork fixes). The fork renumbers if upstream ever ships the
+> same number.
 >
 > **Deltas vs upstream:**
 > - strip `LD_LIBRARY_PATH` from scrcpy/adb children (`commands.rs`)
