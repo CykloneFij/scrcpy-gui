@@ -1,5 +1,6 @@
 import React from 'react';
-import { X, Info, Github, Youtube, Globe, Coffee, Heart } from 'lucide-react';
+import { X, Github, Youtube, Globe, Coffee, Heart } from 'lucide-react';
+import appIcon from '../assets/app-icon.png';
 import { useI18n } from '../i18n';
 
 interface AboutModalProps {
@@ -43,9 +44,7 @@ export default function AboutModal({ isOpen, onClose, version }: AboutModalProps
 
                 <div className="p-8 pb-4 flex flex-col items-center text-center pt-12">
                     {/* Icon */}
-                    <div className="w-16 h-16 rounded-2xl bg-primary/5 border border-primary/30 flex items-center justify-center mb-6 shadow-lg shadow-black/20">
-                        <Info size={32} className="text-primary" />
-                    </div>
+                    <img src={appIcon} alt="ScrcpyGUI" className="w-16 h-16 rounded-2xl mb-6 shadow-lg shadow-black/20" />
 
                     {/* Title */}
                     <h3 className="text-xl font-black italic uppercase tracking-tighter text-white mb-3">
