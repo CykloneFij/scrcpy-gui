@@ -2,7 +2,7 @@ use tauri::{State, Window, Emitter, Manager};
 use std::process::{Command as StdCommand, Stdio};
 #[cfg(target_os = "windows")]
 use std::os::windows::process::CommandExt;
-use std::path::Path;
+use std::path::{Path, PathBuf};
 use std::sync::Arc;
 use std::sync::atomic::{AtomicBool, Ordering};
 use serde_json::json;
@@ -65,7 +65,15 @@ fn get_binary_path(binary_name: &str, custom_folder: Option<String>) -> String {
         }
     }
 
-    // 3. Fallback to current working directory scrcpy-bin
+    // 3. Check per-user scrcpy-bin (in-app downloads when exe dir is read-only)
+    if let Some(data_dir) = user_scrcpy_dir() {
+        let local_bin = data_dir.join(&binary_filename);
+        if local_bin.exists() && local_bin.is_file() {
+            return local_bin.to_string_lossy().to_string();
+        }
+    }
+
+    // 4. Fallback to current working directory scrcpy-bin
     if let Ok(current_dir) = std::env::current_dir() {
         let local_bin = current_dir.join("scrcpy-bin").join(&binary_filename);
         if local_bin.exists() && local_bin.is_file() {
@@ -73,8 +81,49 @@ fn get_binary_path(binary_name: &str, custom_folder: Option<String>) -> String {
         }
     }
 
-    // 4. Return simple name to rely on system PATH
+    // 5. Return simple name to rely on system PATH
     binary_name.to_string()
+}
+
+/// Per-user data dir for in-app downloaded scrcpy, used when the install
+/// dir next to the executable is read-only (e.g. a system package).
+fn user_scrcpy_dir() -> Option<PathBuf> {
+    #[cfg(target_os = "windows")]
+    let base = std::env::var_os("LOCALAPPDATA").map(PathBuf::from);
+    #[cfg(target_os = "macos")]
+    let base = std::env::var_os("HOME")
+        .map(|h| PathBuf::from(h).join("Library").join("Application Support"));
+    #[cfg(not(any(target_os = "windows", target_os = "macos")))]
+    let base = std::env::var_os("XDG_DATA_HOME")
+        .map(PathBuf::from)
+        .filter(|p| p.is_absolute())
+        .or_else(|| std::env::var_os("HOME").map(|h| PathBuf::from(h).join(".local").join("share")));
+    base.map(|b| b.join("scrcpy-gui").join("scrcpy-bin"))
+}
+
+/// Writable dir to download/extract scrcpy into: the folder next to the
+/// executable (portable installs) if writable, else the per-user data dir.
+fn scrcpy_download_dir() -> Result<PathBuf, String> {
+    let mut candidates: Vec<PathBuf> = Vec::new();
+    if let Ok(exe) = std::env::current_exe() {
+        if let Some(dir) = exe.parent() {
+            candidates.push(dir.join("scrcpy-bin"));
+        }
+    }
+    if let Some(dir) = user_scrcpy_dir() {
+        candidates.push(dir);
+    }
+    for dir in &candidates {
+        if std::fs::create_dir_all(dir).is_ok() {
+            let probe = dir.join(format!(".scrcpy-write-test-{}", std::process::id()));
+            let writable = std::fs::File::create(&probe).is_ok();
+            let _ = std::fs::remove_file(&probe);
+            if writable {
+                return Ok(dir.clone());
+            }
+        }
+    }
+    Err("No writable location for scrcpy download (tried next to executable and user data dir)".to_string())
 }
 
 fn copy_dir_all(src: impl AsRef<Path>, dst: impl AsRef<Path>) -> std::io::Result<()> {
@@ -2119,13 +2168,13 @@ pub async fn download_scrcpy(window: Window) -> Result<(), String> {
 
     window.emit("scrcpy-log", format!("[SYSTEM] Found asset: {}", filename)).unwrap();
     
-    let current_dir = std::env::current_exe()
-        .ok()
-        .and_then(|p| p.parent().map(|p| p.to_path_buf()))
-        .unwrap_or_else(|| std::env::current_dir().unwrap());
-        
-    let temp_archive_path = current_dir.join(format!("scrcpy_temp{}", extension));
-    let extract_path = current_dir.join("scrcpy-bin");
+    let extract_path = scrcpy_download_dir()?;
+    let work_dir = extract_path
+        .parent()
+        .map(|p| p.to_path_buf())
+        .unwrap_or_else(|| extract_path.clone());
+
+    let temp_archive_path = work_dir.join(format!("scrcpy_temp{}", extension));
     
     {
         let mut file = std::fs::File::create(&temp_archive_path).map_err(|e| format!("Failed to create archive file: {}", e))?;
@@ -2152,7 +2201,7 @@ pub async fn download_scrcpy(window: Window) -> Result<(), String> {
         let _ = std::fs::remove_dir_all(&extract_path);
     }
     
-    let temp_extract_dir = current_dir.join("temp_extract");
+    let temp_extract_dir = work_dir.join("temp_extract");
     if temp_extract_dir.exists() {
         let _ = std::fs::remove_dir_all(&temp_extract_dir);
     }
@@ -2222,18 +2271,22 @@ pub async fn save_report(app_handle: tauri::AppHandle, content: String, name: St
 
 #[tauri::command]
 pub async fn get_scrcpy_bin_dir() -> Result<String, String> {
-    let current_dir = std::env::current_exe()
-        .ok()
-        .and_then(|p| p.parent().map(|p| p.to_path_buf()))
-        .unwrap_or_else(|| std::env::current_dir().unwrap());
-        
-    let extract_path = current_dir.join("scrcpy-bin");
-    
-    if extract_path.exists() {
-        Ok(extract_path.to_string_lossy().to_string())
-    } else {
-        Ok(current_dir.to_string_lossy().to_string())
+    // Prefer an existing scrcpy-bin dir (next to exe or in user data).
+    let mut candidates: Vec<PathBuf> = Vec::new();
+    if let Ok(exe_path) = std::env::current_exe() {
+        if let Some(exe_dir) = exe_path.parent() {
+            candidates.push(exe_dir.join("scrcpy-bin"));
+        }
     }
+    if let Some(data_dir) = user_scrcpy_dir() {
+        candidates.push(data_dir);
+    }
+    if let Some(found) = candidates.iter().find(|p| p.exists()) {
+        return Ok(found.to_string_lossy().to_string());
+    }
+    // Otherwise report the dir the in-app download would use.
+    let dir = scrcpy_download_dir()?;
+    Ok(dir.to_string_lossy().to_string())
 }
 
 pub fn get_local_scrcpy_version(custom_path: Option<String>) -> Option<String> {

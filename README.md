@@ -15,6 +15,8 @@
 > - `@tauri-apps/cli` 2.13.1 — bundler strip fix for CachyOS binaries
 > - resizable window; About modal replaces the bottom footer
 > - launcher sets `GDK_BACKEND=x11` (KDE Wayland titlebar bug, tauri#14251)
+> - in-app scrcpy updater falls back to the per-user data dir when the exe
+>   dir is read-only (system package installs)
 >
 > **Releases:** push a `v*` tag; GitHub Actions builds and publishes.
 
